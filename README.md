@@ -226,3 +226,10 @@
 4. 管理員使用 `/getgift lunacy <數量>` 發放狂氣，放置箱子後 `/gachachest set` 設定飾品提取箱
 5. 管理員使用 `/getgift thread <數量>` 發放紡錘，放好獎品的箱子後 `/threadchest set <成本> <名稱>` 設定紡錘抽獎箱
 6. 所有玩家可輸入 `/egogift category` 開啟飾品圖鑑瀏覽所有飾品
+
+---
+
+### 📜 授權 / 致謝
+
+- 授權依 `LICENSE.csv` 為準。
+- 角色、飾品名稱、原始設定等版權屬 **Project Moon / Limbus Company** 所有；本專案為非商業性同人插件。
