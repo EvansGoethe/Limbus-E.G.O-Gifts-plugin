@@ -143,3 +143,10 @@ Every gift (including Vestiges) uses the **1.21.4 `item-model`** component (`ass
 5. Admins: `/getgift thread <n>` to hand out Thread, put prizes in a chest, `/threadchest set <cost> <name>` to bind it as a thread gacha.
 6. Admins: put items into a chest, `/shopchest set <cost> [thread|lunacy] <name>` to bind it as a v2.3.0 shop chest.
 7. Any player can run `/egogift category` to browse the full catalog.
+
+---
+
+### 📜 License / credits
+
+- See `LICENSE.csv`.
+- Characters, gift names, and original designs are © **Project Moon / Limbus Company**. This is a non-commercial fan plugin.
