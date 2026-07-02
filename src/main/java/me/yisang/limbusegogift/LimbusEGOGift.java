@@ -86,6 +86,14 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
     private ThreadChestManager threadChestManager;
     private ShopChestManager shopChestManager;
     private GachaListener gachaListener;
+    private me.yisang.limbusegogift.lang.LangManager lang;
+
+    // ── 語言 ────────────────────────────────────────────────────────────────
+    public me.yisang.limbusegogift.lang.LangManager getLang() { return lang; }
+
+    /** 從語言檔取值並轉換顏色代碼。 */
+    public String msg(String key) { return color(lang.get(key)); }
+    public String msg(String key, Object... args) { return color(lang.get(key, args)); }
 
     // ── 階級表 ──────────────────────────────────────────────────────────────
 
@@ -152,6 +160,9 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
 
     @Override
     public void onEnable() {
+        this.lang = new me.yisang.limbusegogift.lang.LangManager(this);
+        this.lang.load();
+
         ITEM_ID_KEY          = new NamespacedKey(this, "accessory_id");
         MENU_OPENER_KEY      = new NamespacedKey(this, "menu_opener");
         UPGRADE_KEY_PREFIX   = new NamespacedKey(this, "upgrade_prefix_placeholder");
@@ -384,8 +395,8 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
     public ItemStack createMenuOpener() {
         ItemStack item = new ItemStack(Material.NETHER_STAR);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(color("&#FFD700✦ &f飾品欄位"));
-        meta.setLore(List.of(color("&#AAAAAA右鍵開啟飾品欄位")));
+        meta.setDisplayName(msg("msg.menu_opener_name"));
+        meta.setLore(List.of(msg("msg.menu_opener_lore")));
         meta.setUnbreakable(true);
         meta.getPersistentDataContainer().set(MENU_OPENER_KEY, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
@@ -445,7 +456,7 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
             ItemStack item = event.getCurrentItem();
             if (item != null && !item.getType().isAir()) {
                 player.getInventory().addItem(item.clone());
-                player.sendMessage(color("&#FFD700已給予物品。"));
+                player.sendMessage(msg("msg.admin_given"));
             }
             return;
         }
@@ -481,7 +492,7 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
                                 if (cursor.getAmount() > 1) cursor.setAmount(cursor.getAmount() - 1);
                                 else event.getView().setCursor(null);
                                 int newLevel = curLevel + 1;
-                                player.sendMessage(color("&#FFD700飾品升級成功！&#AAAAAA等級：&#FFFFFF▲ Lv." + newLevel));
+                                player.sendMessage(msg("msg.upgrade_success", newLevel));
                                 // 刷新選單
                                 Bukkit.getScheduler().runTaskLater(this, () -> {
                                     menu.saveEquipped();
@@ -489,7 +500,7 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
                                 }, 1L);
                             } else {
                                 event.setCancelled(true);
-                                player.sendMessage(color("&#FF5555此飾品已達最高等級（Lv.3）。"));
+                                player.sendMessage(msg("msg.upgrade_maxed"));
                             }
                             return;
                         }
@@ -697,21 +708,40 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
             }
             case "reload" -> {
                 if (sender instanceof Player p && !p.hasPermission("limbus.admin") && !p.isOp()) {
-                    sender.sendMessage(color("&#FF5555你沒有權限使用此指令。"));
+                    sender.sendMessage(msg("cmd.no_permission"));
                     return true;
                 }
-                sender.sendMessage(color("&#FFD700[LimbusEGOGift] &#AAAAAA完整重新載入中…"));
+                sender.sendMessage(msg("msg.reload.starting"));
                 getServer().getScheduler().runTask(this, () -> {
                     org.bukkit.plugin.PluginManager pm = getServer().getPluginManager();
                     try {
                         pm.disablePlugin(this);
                         pm.enablePlugin(this);
-                        sender.sendMessage(color("&#FFD700[LimbusEGOGift] &#AAAAAA重新載入完成。"));
+                        sender.sendMessage(msg("msg.reload.done"));
                     } catch (Throwable t) {
-                        sender.sendMessage(color("&#FF5555[LimbusEGOGift] 重新載入失敗:" + t.getMessage()));
-                        getLogger().severe("完整重新載入失敗:" + t);
+                        sender.sendMessage(msg("msg.reload.failed", t.getMessage()));
+                        getLogger().severe("Full reload failed: " + t);
                     }
                 });
+            }
+            case "language", "lang" -> {
+                if (sender instanceof Player p && !p.hasPermission("limbus.admin") && !p.isOp()) {
+                    sender.sendMessage(msg("cmd.no_permission"));
+                    return true;
+                }
+                if (args.length < 2) {
+                    sender.sendMessage(msg("cmd.language_current", lang.getCurrentLang()));
+                    sender.sendMessage(msg("cmd.language_usage"));
+                    return true;
+                }
+                String code = args[1];
+                if (!lang.hasLang(code)) {
+                    sender.sendMessage(msg("cmd.language_invalid", code, String.join(", ", lang.getAvailableLangs())));
+                    return true;
+                }
+                lang.setLanguage(code);
+                sender.sendMessage(msg("cmd.language_set", code));
+                sender.sendMessage(msg("msg.reload.lang_done"));
             }
             default -> { return false; }
         }
@@ -721,30 +751,30 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
     private boolean onGachaChest(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player player)) return true;
         if (!player.hasPermission("limbus.admin") && !player.isOp()) {
-            player.sendMessage(color("&#FF5555你沒有權限使用此指令。"));
+            player.sendMessage(msg("cmd.no_permission"));
             return true;
         }
         if (args.length == 0) return false;
 
         org.bukkit.block.Block target = player.getTargetBlockExact(10);
         if (target == null || target.getType() != Material.CHEST) {
-            player.sendMessage(color("&#FF5555請看向一個箱子（10格內）。"));
+            player.sendMessage(msg("msg.gacha.look_at_chest"));
             return true;
         }
 
         switch (args[0].toLowerCase()) {
             case "set" -> {
                 if (gachaChestManager.register(target.getLocation())) {
-                    player.sendMessage(color("&#FFD700已設定此箱子為抽取箱。"));
+                    player.sendMessage(msg("msg.gacha.set_success"));
                 } else {
-                    player.sendMessage(color("&#AAAAAA此箱子已是抽取箱。"));
+                    player.sendMessage(msg("msg.gacha.set_duplicate"));
                 }
             }
             case "remove" -> {
                 if (gachaChestManager.unregister(target.getLocation())) {
-                    player.sendMessage(color("&#FFD700已移除此箱子的抽取箱狀態。"));
+                    player.sendMessage(msg("msg.gacha.remove_success"));
                 } else {
-                    player.sendMessage(color("&#AAAAAA此箱子不是抽取箱。"));
+                    player.sendMessage(msg("msg.gacha.remove_missing"));
                 }
             }
             default -> { return false; }
@@ -755,37 +785,35 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
     private boolean onThreadChest(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player player)) return true;
         if (!player.hasPermission("limbus.admin") && !player.isOp()) {
-            player.sendMessage(color("&#FF5555你沒有權限使用此指令。"));
+            player.sendMessage(msg("cmd.no_permission"));
             return true;
         }
         if (args.length == 0) return false;
 
         org.bukkit.block.Block target = player.getTargetBlockExact(10);
         if (target == null || target.getType() != Material.CHEST) {
-            player.sendMessage(color("&#FF5555請看向一個箱子（10格內）。"));
+            player.sendMessage(msg("msg.thread.look_at_chest"));
             return true;
         }
 
         switch (args[0].toLowerCase()) {
             case "set" -> {
-                // /threadchest set <cost> [thread|lunacy] <name...>
                 if (args.length < 3) {
-                    player.sendMessage(color("&#FF5555用法：/threadchest set <消耗數> [thread|lunacy] <名稱...>"));
+                    player.sendMessage(msg("msg.thread.usage"));
                     return true;
                 }
                 int cost;
                 try {
                     cost = Integer.parseInt(args[1]);
                 } catch (NumberFormatException e) {
-                    player.sendMessage(color("&#FF5555成本需為整數。用法：/threadchest set <消耗數> [thread|lunacy] <名稱...>"));
+                    player.sendMessage(msg("msg.thread.cost_not_integer"));
                     return true;
                 }
                 if (cost < 1) {
-                    player.sendMessage(color("&#FF5555每抽消耗至少為 1。"));
+                    player.sendMessage(msg("msg.thread.cost_too_low"));
                     return true;
                 }
 
-                // 判斷第三個參數是否為貨幣類型
                 String currency = "thread";
                 int nameStartIdx = 2;
                 if (args.length >= 4 && (args[2].equalsIgnoreCase("thread") || args[2].equalsIgnoreCase("lunacy"))) {
@@ -793,24 +821,24 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
                     nameStartIdx = 3;
                 }
                 if (nameStartIdx >= args.length) {
-                    player.sendMessage(color("&#FF5555請指定抽獎箱名稱。用法：/threadchest set <消耗數> [thread|lunacy] <名稱...>"));
+                    player.sendMessage(msg("msg.thread.need_name"));
                     return true;
                 }
 
                 String name = String.join(" ", java.util.Arrays.copyOfRange(args, nameStartIdx, args.length));
-                String currencyDisplay = currency.equals("lunacy") ? "狂氣" : "紡錘";
+                String currencyDisplay = msg("currency." + currency);
                 if (threadChestManager.register(target.getLocation(), name, cost, currency)) {
-                    player.sendMessage(color("&#FFE5A0已設定此箱子為抽獎箱「" + name + "」，每抽消耗 " + cost + " " + currencyDisplay + "。"));
-                    player.sendMessage(color("&#AAAAAA管理員潛行右鍵可開箱編輯獎池；一般玩家右鍵即抽取。"));
+                    player.sendMessage(msg("msg.thread.set_success", name, cost, currencyDisplay));
+                    player.sendMessage(msg("msg.thread.set_hint"));
                 } else {
-                    player.sendMessage(color("&#AAAAAA此箱子已是抽獎箱。請先 remove 再重設。"));
+                    player.sendMessage(msg("msg.thread.set_duplicate"));
                 }
             }
             case "remove" -> {
                 if (threadChestManager.unregister(target.getLocation())) {
-                    player.sendMessage(color("&#FFE5A0已移除此箱子的抽獎箱狀態。"));
+                    player.sendMessage(msg("msg.thread.remove_success"));
                 } else {
-                    player.sendMessage(color("&#AAAAAA此箱子不是抽獎箱。"));
+                    player.sendMessage(msg("msg.thread.remove_missing"));
                 }
             }
             default -> { return false; }
@@ -821,33 +849,32 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
     private boolean onShopChest(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player player)) return true;
         if (!player.hasPermission("limbus.admin") && !player.isOp()) {
-            player.sendMessage(color("&#FF5555你沒有權限使用此指令。"));
+            player.sendMessage(msg("cmd.no_permission"));
             return true;
         }
         if (args.length == 0) return false;
 
         org.bukkit.block.Block target = player.getTargetBlockExact(10);
         if (target == null || target.getType() != Material.CHEST) {
-            player.sendMessage(color("&#FF5555請看向一個箱子(10 格內)。"));
+            player.sendMessage(msg("msg.shop.look_at_chest"));
             return true;
         }
 
         switch (args[0].toLowerCase()) {
             case "set" -> {
-                // /shopchest set <cost> [thread|lunacy] <name...>
                 if (args.length < 3) {
-                    player.sendMessage(color("&#FF5555用法:/shopchest set <消耗數> [thread|lunacy] <顯示名稱...>"));
+                    player.sendMessage(msg("msg.shop.usage"));
                     return true;
                 }
                 int cost;
                 try {
                     cost = Integer.parseInt(args[1]);
                 } catch (NumberFormatException e) {
-                    player.sendMessage(color("&#FF5555消耗數需為整數。用法:/shopchest set <消耗數> [thread|lunacy] <顯示名稱...>"));
+                    player.sendMessage(msg("msg.shop.cost_not_integer"));
                     return true;
                 }
                 if (cost < 1) {
-                    player.sendMessage(color("&#FF5555每次消耗至少為 1。"));
+                    player.sendMessage(msg("msg.shop.cost_too_low"));
                     return true;
                 }
 
@@ -858,24 +885,24 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
                     nameStartIdx = 3;
                 }
                 if (nameStartIdx >= args.length) {
-                    player.sendMessage(color("&#FF5555請指定商店顯示名稱。用法:/shopchest set <消耗數> [thread|lunacy] <顯示名稱...>"));
+                    player.sendMessage(msg("msg.shop.need_name"));
                     return true;
                 }
 
                 String name = String.join(" ", java.util.Arrays.copyOfRange(args, nameStartIdx, args.length));
-                String currencyDisplay = currency.equals("lunacy") ? "狂氣" : "紡錘";
+                String currencyDisplay = msg("currency." + currency);
                 if (shopChestManager.register(target.getLocation(), name, cost, currency)) {
-                    player.sendMessage(color("&#9BE1FF已設定此箱子為商店「" + name + "」,每次消耗 " + cost + " " + currencyDisplay + "。"));
-                    player.sendMessage(color("&#AAAAAA管理員潛行右鍵可開箱編輯商品內容;玩家右鍵即付費購買箱內全部商品的複本。"));
+                    player.sendMessage(msg("msg.shop.set_success", name, cost, currencyDisplay));
+                    player.sendMessage(msg("msg.shop.set_hint"));
                 } else {
-                    player.sendMessage(color("&#AAAAAA此箱子已是商店。請先 remove 再重設。"));
+                    player.sendMessage(msg("msg.shop.set_duplicate"));
                 }
             }
             case "remove" -> {
                 if (shopChestManager.unregister(target.getLocation())) {
-                    player.sendMessage(color("&#9BE1FF已移除此箱子的商店狀態。"));
+                    player.sendMessage(msg("msg.shop.remove_success"));
                 } else {
-                    player.sendMessage(color("&#AAAAAA此箱子不是商店。"));
+                    player.sendMessage(msg("msg.shop.remove_missing"));
                 }
             }
             default -> { return false; }
@@ -895,8 +922,13 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
             return Collections.emptyList();
         }
         if (command.getName().equals("egogift")) {
-            if (args.length == 1) return List.of("category", "reload").stream()
+            if (args.length == 1) return List.of("category", "reload", "language").stream()
                 .filter(s -> s.startsWith(args[0].toLowerCase())).toList();
+            if (args.length == 2 && ("language".equalsIgnoreCase(args[0]) || "lang".equalsIgnoreCase(args[0]))) {
+                String prefix = args[1].toLowerCase();
+                return lang.getAvailableLangs().stream()
+                    .filter(s -> s.toLowerCase().startsWith(prefix)).toList();
+            }
             return Collections.emptyList();
         }
         if (command.getName().equals("gachachest")) {

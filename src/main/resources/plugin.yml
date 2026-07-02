@@ -1,28 +1,28 @@
 name: LimbusEGOGift
-version: 2.3.0
+version: 2.4.0
 main: me.yisang.limbusegogift.LimbusEGOGift
 description: Limbus Company E.G.O Gift accessory system
 api-version: "1.21.4"
 commands:
   accessories:
-    description: 開啟飾品欄位
+    description: 開啟飾品欄位 / open accessory slots
     usage: /accessories
   getgift:
-    description: 取得飾品
+    description: 取得飾品 / grant an accessory
     usage: /getgift <id> [amount]
     permission: limbus.admin
   gachachest:
-    description: 設定或移除抽取箱
+    description: 設定或移除抽取箱 / register or remove a gacha chest
     usage: /gachachest <set|remove>
     permission: limbus.admin
   threadchest:
     description: 設定或移除自訂抽獎箱（支援紡錘/狂氣貨幣）
-    usage: /threadchest <set <消耗數> [thread|lunacy] <名稱...>|remove>
+    usage: /threadchest <set <cost> [thread|lunacy] <name...>|remove>
     permission: limbus.admin
   shopchest:
-    description: 設定或移除購買商店箱（付固定貨幣量取得箱內全部商品的複本）
-    usage: /shopchest <set <消耗數> [thread|lunacy] <顯示名稱...>|remove>
+    description: 設定或移除購買商店箱
+    usage: /shopchest <set <cost> [thread|lunacy] <display name...>|remove>
     permission: limbus.admin
   egogift:
-    description: 飾品系統指令
-    usage: /egogift <category|reload>
+    description: 飾品系統指令 / accessory system commands
+    usage: /egogift <category|reload|language>

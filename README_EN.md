@@ -4,7 +4,7 @@
 
 A Paper plugin that brings *Limbus Company*'s **E.G.O Gifts** into Minecraft as equippable accessories.
 
-- **Version**: 2.3.0
+- **Version**: 2.4.0
 - **Minecraft**: 1.21.4
 - **Platform**: Paper
 - **Gift count**: 80 accessories (+ 4 Vestige upgrade materials)
@@ -100,6 +100,7 @@ A chest bound as a shop: players pay a fixed cost and receive copies of **all it
 | `/accessories` | Open the accessory GUI | everyone |
 | `/egogift category` | Open the gift catalog (paged by Tier, read-only) | everyone |
 | `/egogift reload` | Full plugin reload (disable + enable) | `limbus.admin` / OP |
+| `/egogift language [code]` | Show current language / switch language; tab-completes available codes | `limbus.admin` / OP |
 | `/getgift <id>` | Give yourself a specific gift | `limbus.admin` / OP |
 | `/getgift menu` | Get the accessory-opening item (Nether Star, keep-on-death) | `limbus.admin` / OP |
 | `/getgift admin` | Open admin GUI (all gifts, paged) | `limbus.admin` / OP |
@@ -108,6 +109,24 @@ A chest bound as a shop: players pay a fixed cost and receive copies of **all it
 | `/gachachest set` / `remove` | Bind / unbind the extraction chest | `limbus.admin` / OP |
 | `/threadchest set <cost> [thread\|lunacy] <name...>` / `remove` | Bind / unbind a thread gacha chest | `limbus.admin` / OP |
 | `/shopchest set <cost> [thread\|lunacy] <name...>` / `remove` | Bind / unbind a shop chest (v2.3.0) | `limbus.admin` / OP |
+
+---
+
+## Localization (v2.4.0)
+
+All UI text (GUI titles, chat messages, command replies, and gift name/description/effect) is extracted into separate language files.
+
+- **Config**: `plugins/LimbusEGOGift/config.yml`
+  ```yaml
+  language: zh_TW
+  ```
+- **Built-in languages**: `zh_TW` (Traditional Chinese, gift strings served by in-code defaults) and `en_US` (English, with all 84 gifts translated). Both auto-extract to `plugins/LimbusEGOGift/lang/` on first boot.
+- **Custom languages**: drop `<code>.yml` into `plugins/LimbusEGOGift/lang/`; `/egogift language <code>` picks it up immediately.
+- **Placeholders**: `{0}`, `{1}`, … are substituted at runtime with gacha names, cost, currency, etc.; color codes accept both `&` and `&#RRGGBB`.
+- **Switching**
+  - `/egogift language <code>` — switch and persist to config
+  - Run it with the current code to hot-reload the language files only
+- **Fallback**: missing keys fall back to `zh_TW`, then to the gift constructor's built-in Chinese default, and finally to the raw key. `zh_TW.yml` only needs UI/messages — it does NOT need to list all 84 gifts.
 
 ---
 

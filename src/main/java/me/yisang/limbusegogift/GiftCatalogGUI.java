@@ -36,7 +36,7 @@ public class GiftCatalogGUI implements InventoryHolder {
     }
 
     private void build() {
-        inventory = Bukkit.createInventory(this, 54, plugin.color("&#FFFFFF飾品圖鑑"));
+        inventory = Bukkit.createInventory(this, 54, plugin.msg("gui.catalog_title"));
 
         ItemStack border = makeItem(Material.BLACK_STAINED_GLASS_PANE, " ");
         for (int i = 0; i < 9; i++) inventory.setItem(i, border);
@@ -46,7 +46,7 @@ public class GiftCatalogGUI implements InventoryHolder {
         for (int tier = 1; tier <= 4; tier++) {
             boolean active = (tier == currentTier);
             Material mat = active ? Material.WHITE_STAINED_GLASS_PANE : TIER_PANES[tier];
-            String name = TIER_COLORS[tier] + (active ? "&l▶ " : "") + "Tier " + tier;
+            String name = TIER_COLORS[tier] + (active ? "&l▶ " : "") + plugin.getLang().get("gui.tab_tier", tier);
             inventory.setItem(TAB_SLOTS[tier - 1], makeItem(mat, name));
         }
 
@@ -60,7 +60,7 @@ public class GiftCatalogGUI implements InventoryHolder {
         }
 
         // 關閉按鈕
-        inventory.setItem(CLOSE_SLOT, makeItem(Material.BARRIER, "&#FF5555關閉"));
+        inventory.setItem(CLOSE_SLOT, makeItem(Material.BARRIER, plugin.getLang().get("gui.close")));
     }
 
     private ItemStack makeItem(Material mat, String name) {

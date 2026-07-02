@@ -35,7 +35,7 @@ public class AccessoryMenu implements InventoryHolder {
     public AccessoryMenu(Player player, LimbusEGOGift plugin) {
         this.player = player;
         this.plugin = plugin;
-        this.inventory = Bukkit.createInventory(this, 27, "§6✦ 飾品欄位");
+        this.inventory = Bukkit.createInventory(this, 27, plugin.msg("gui.menu_title"));
 
         // 填充裝飾格（飾品欄位留空）
         for (int i = 0; i < 27; i++) {
@@ -99,7 +99,7 @@ public class AccessoryMenu implements InventoryHolder {
         if (level <= 0) return item;
         ItemMeta meta = item.getItemMeta();
         List<String> lore = meta.hasLore() ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-        lore.add(plugin.color("&#FFD700▲ 升級 Lv." + level));
+        lore.add(plugin.msg("msg.upgrade_lore", level));
         meta.setLore(lore);
         item.setItemMeta(meta);
         return item;

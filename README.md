@@ -4,7 +4,7 @@
 
 將邊獄公司（Limbus Company）的 E.G.O 飾品帶進 Minecraft 的 Paper 插件。
 
-- **版本**：2.3.0
+- **版本**：2.4.0
 - **Minecraft 版本**：1.21.4
 - **平台**：Paper
 - **飾品數量**：80 件（+ 4 種殘影升級材料）
@@ -87,6 +87,24 @@
 | `/accessories` | 開啟飾品欄位 GUI | 所有人 |
 | `/egogift category` | 開啟飾品圖鑑（依 Tier 分頁瀏覽，物品不可取出） | 所有人 |
 | `/egogift reload` | 重新載入插件資料（gacha_chests.yml、thread_chests.yml） | `limbus.admin` / OP |
+| `/egogift language [代碼]` | 顯示目前語言 / 切換語言，Tab 補全可用代碼 | `limbus.admin` / OP |
+
+---
+
+## 多語言（v2.4.0）
+
+所有 UI 文字（GUI 標題、聊天訊息、指令回應、飾品名稱／描述／效果）已抽出到獨立語言檔。
+
+- **設定檔**：`plugins/LimbusEGOGift/config.yml`
+  ```yaml
+  language: zh_TW
+  ```
+- **內建語言**：`zh_TW`（繁體中文，飾品文字沿用程式內建預設）、`en_US`（英文，含所有 84 飾品的英文名稱／描述／效果）。首次啟動會自動釋出到 `plugins/LimbusEGOGift/lang/`。
+- **自訂語言**：直接在 `plugins/LimbusEGOGift/lang/` 放 `<代碼>.yml` 即可，`/egogift language <代碼>` 立即偵測並切換。
+- **佔位符**：`{0}`、`{1}`… 依訊息代入抽獎名稱／消耗數／貨幣等；顏色代碼支援 `&` 與 `&#RRGGBB`。
+- **切換方式**
+  - `/egogift language <代碼>` — 切換並寫回 config
+  - 想只重載當前語言檔：`/egogift language <目前代碼>`
 | `/getgift <id>` | 取得指定飾品 | `limbus.admin` / OP |
 | `/getgift menu` | 取得飾品欄位開啟物品（下界之星，死亡不掉落） | `limbus.admin` / OP |
 | `/getgift admin` | 開啟管理員 GUI（翻頁瀏覽所有飾品） | `limbus.admin` / OP |
@@ -98,6 +116,24 @@
 | `/threadchest remove` | 移除箱子的紡錘抽獎箱狀態 | `limbus.admin` / OP |
 | `/shopchest set <成本> [thread\|lunacy] <名稱...>` | 將所看之箱子設為購買商店箱（v2.3.0） | `limbus.admin` / OP |
 | `/shopchest remove` | 移除箱子的購買商店箱狀態 | `limbus.admin` / OP |
+
+---
+
+## 多語言（v2.4.0）
+
+所有 UI 文字（GUI 標題、聊天訊息、指令回應、飾品名稱／描述／效果）已抽出到獨立語言檔。
+
+- **設定檔**：`plugins/LimbusEGOGift/config.yml`
+  ```yaml
+  language: zh_TW
+  ```
+- **內建語言**：`zh_TW`（繁體中文，飾品文字沿用程式內建預設）、`en_US`（英文，含所有 84 飾品的英文名稱／描述／效果）。首次啟動會自動釋出到 `plugins/LimbusEGOGift/lang/`。
+- **自訂語言**：直接在 `plugins/LimbusEGOGift/lang/` 放 `<代碼>.yml` 即可，`/egogift language <代碼>` 立即偵測並切換。
+- **佔位符**：`{0}`、`{1}`… 依訊息代入抽獎名稱／消耗數／貨幣等；顏色代碼支援 `&` 與 `&#RRGGBB`。
+- **切換方式**
+  - `/egogift language <代碼>` — 切換並寫回 config
+  - 想只重載當前語言檔：`/egogift language <目前代碼>`
+- **回退**：語言檔缺 key 會退回 `zh_TW`；再缺則使用飾品建構子的內建中文，最後才顯示 key 本身。因此 zh_TW.yml 只需要包含介面與訊息文字，不必列出全部 84 個飾品。
 
 ---
 

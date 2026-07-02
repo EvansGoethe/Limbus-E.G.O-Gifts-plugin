@@ -29,7 +29,7 @@ public class GiftAdminGUI implements InventoryHolder {
         this.allItems = buildItemList(plugin);
         this.maxPage = Math.max(0, (allItems.size() - 1) / PAGE_SIZE);
         this.page = Math.min(page, maxPage);
-        this.inventory = Bukkit.createInventory(this, 54, plugin.color("&#FFD700✦ &f飾品管理"));
+        this.inventory = Bukkit.createInventory(this, 54, plugin.msg("gui.admin_title"));
         refresh();
     }
 
@@ -53,9 +53,9 @@ public class GiftAdminGUI implements InventoryHolder {
         }
 
         // Navigation row
-        if (page > 0) inventory.setItem(SLOT_PREV, makeNavItem(Material.ARROW, plugin.color("&f◀ &7上一頁")));
+        if (page > 0) inventory.setItem(SLOT_PREV, makeNavItem(Material.ARROW, plugin.msg("gui.prev_page")));
         inventory.setItem(SLOT_PAGE, makePageIndicator());
-        if (page < maxPage) inventory.setItem(SLOT_NEXT, makeNavItem(Material.ARROW, plugin.color("&f下一頁 &7▶")));
+        if (page < maxPage) inventory.setItem(SLOT_NEXT, makeNavItem(Material.ARROW, plugin.msg("gui.next_page")));
     }
 
     public void changePage(int delta) {
@@ -89,7 +89,7 @@ public class GiftAdminGUI implements InventoryHolder {
     private ItemStack makePageIndicator() {
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(plugin.color("&f頁 " + (page + 1) + "/" + (maxPage + 1)));
+        meta.setDisplayName(plugin.msg("gui.page_indicator", (page + 1), (maxPage + 1)));
         item.setItemMeta(meta);
         return item;
     }

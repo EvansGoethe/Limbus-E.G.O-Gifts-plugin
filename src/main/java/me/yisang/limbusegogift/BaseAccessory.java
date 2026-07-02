@@ -104,15 +104,19 @@ public abstract class BaseAccessory implements Accessory {
 
     protected final LimbusEGOGift plugin;
     private final String id;
-    private final String name;
-    private final List<String> loreLines;
+    private final String defaultName;
+    private final String defaultDescColor;   // nullable
+    private final String defaultDescription; // nullable, split by \n
+    private final String defaultEffect;
 
     // 無描述（舊格式向下相容）
     protected BaseAccessory(LimbusEGOGift plugin, String id, String name, String effect) {
         this.plugin = plugin;
         this.id = id;
-        this.name = name;
-        this.loreLines = List.of("&#AAAAAA" + effect);
+        this.defaultName = name;
+        this.defaultDescColor = null;
+        this.defaultDescription = null;
+        this.defaultEffect = effect;
     }
 
     // 有描述（描述顏色 + 描述文字 + 效果文字）
@@ -120,24 +124,51 @@ public abstract class BaseAccessory implements Accessory {
                             String descColor, String description, String effect) {
         this.plugin = plugin;
         this.id = id;
-        this.name = name;
-        List<String> lines = new ArrayList<>();
-        for (String part : description.split("\n")) {
-            lines.add(descColor + part);
-        }
-        lines.add("&#AAAAAA" + effect);
-        this.loreLines = List.copyOf(lines);
+        this.defaultName = name;
+        this.defaultDescColor = descColor;
+        this.defaultDescription = description;
+        this.defaultEffect = effect;
     }
 
     @Override
     public String getId() { return id; }
 
+    /** 從語言檔取顯示名；找不到就回退到建構子的中文預設值。 */
+    private String localizedName() {
+        String v = plugin.getLang().getOrNull("gift." + id + ".name");
+        return v != null ? v : defaultName;
+    }
+
+    /** 從語言檔取描述行；找不到就用建構子預設值。 */
+    private List<String> localizedDescriptionLines() {
+        List<String> raw = plugin.getLang().getListOrNull("gift." + id + ".description");
+        if (raw != null) return raw;
+        // 舊格式向下相容：把 defaultDescription split 後套 defaultDescColor
+        if (defaultDescription == null) return List.of();
+        List<String> out = new ArrayList<>();
+        for (String part : defaultDescription.split("\n")) out.add(defaultDescColor + part);
+        return out;
+    }
+
+    private String localizedEffect() {
+        String v = plugin.getLang().getOrNull("gift." + id + ".effect");
+        return v != null ? v : defaultEffect;
+    }
+
     @Override
     public ItemStack createItem() {
         ItemStack item = new ItemStack(Material.TRIAL_KEY);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(plugin.color("&#FFFFFF" + name));
-        meta.setLore(loreLines.stream().map(plugin::color).toList());
+        meta.setDisplayName(plugin.color("&#FFFFFF" + localizedName()));
+
+        List<String> lore = new ArrayList<>();
+        for (String line : localizedDescriptionLines()) lore.add(plugin.color(line));
+        // 效果行預設灰字；lang 檔若自帶顏色，就別再前綴
+        String effect = localizedEffect();
+        String coloredEffect = effect.startsWith("&") ? effect : ("&#AAAAAA" + effect);
+        lore.add(plugin.color(coloredEffect));
+        meta.setLore(lore);
+
         meta.setItemModel(new NamespacedKey("gifts", id));
         Integer cmd = CUSTOM_MODEL_DATA.get(id);
         if (cmd != null) meta.setCustomModelData(cmd);
