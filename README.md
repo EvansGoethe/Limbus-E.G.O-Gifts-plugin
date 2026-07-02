@@ -88,23 +88,6 @@
 | `/egogift category` | 開啟飾品圖鑑（依 Tier 分頁瀏覽，物品不可取出） | 所有人 |
 | `/egogift reload` | 重新載入插件資料（gacha_chests.yml、thread_chests.yml） | `limbus.admin` / OP |
 | `/egogift language [代碼]` | 顯示目前語言 / 切換語言，Tab 補全可用代碼 | `limbus.admin` / OP |
-
----
-
-## 多語言（v2.4.0）
-
-所有 UI 文字（GUI 標題、聊天訊息、指令回應、飾品名稱／描述／效果）已抽出到獨立語言檔。
-
-- **設定檔**：`plugins/LimbusEGOGift/config.yml`
-  ```yaml
-  language: zh_TW
-  ```
-- **內建語言**：`zh_TW`（繁體中文，飾品文字沿用程式內建預設）、`en_US`（英文，含所有 84 飾品的英文名稱／描述／效果）。首次啟動會自動釋出到 `plugins/LimbusEGOGift/lang/`。
-- **自訂語言**：直接在 `plugins/LimbusEGOGift/lang/` 放 `<代碼>.yml` 即可，`/egogift language <代碼>` 立即偵測並切換。
-- **佔位符**：`{0}`、`{1}`… 依訊息代入抽獎名稱／消耗數／貨幣等；顏色代碼支援 `&` 與 `&#RRGGBB`。
-- **切換方式**
-  - `/egogift language <代碼>` — 切換並寫回 config
-  - 想只重載當前語言檔：`/egogift language <目前代碼>`
 | `/getgift <id>` | 取得指定飾品 | `limbus.admin` / OP |
 | `/getgift menu` | 取得飾品欄位開啟物品（下界之星，死亡不掉落） | `limbus.admin` / OP |
 | `/getgift admin` | 開啟管理員 GUI（翻頁瀏覽所有飾品） | `limbus.admin` / OP |
