@@ -28,7 +28,7 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
 
     private static final Pattern HEX_PATTERN = Pattern.compile("&#([A-Fa-f0-9]{6})");
 
-    private static final String PACK_URL  = "https://github.com/EvansGoethe/Limbus_E.G.O_Gifts_plugin_ResourcePack/releases/download/v2.6/Limbus_E.G.O_Gifts_plugin_ResourcePack.v2.6.zip";
+    private static final String PACK_URL  = "https://github.com/Crossing-Dead-Development/Limbus_E.G.O_Gifts_plugin_ResourcePack/releases/download/v2.6/Limbus_E.G.O_Gifts_plugin_ResourcePack.v2.6.zip";
     private static final String PACK_HASH = "91576ab33630f5f2869c3e30516824a4bf992999";
     private static final String PACK_FILENAME = "resourcepack.zip";
 
@@ -76,11 +76,13 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
     private NamespacedKey ITEM_ID_KEY;
     private NamespacedKey MENU_OPENER_KEY;
     private NamespacedKey[] SLOT_KEYS;
-    private NamespacedKey UPGRADE_KEY_PREFIX;
 
     private final Map<String, Accessory> accessories = new LinkedHashMap<>();
-    private final Map<UUID, AccessoryMenu> openMenus = new HashMap<>();
-    private final Map<UUID, GiftAdminGUI> openAdminMenus = new HashMap<>();
+    // 裝備中的飾品快取：每次傷害/互動事件與被動 tick 都會查，
+    // 只在選單關閉（saveEquipped）與玩家退出時失效，避免反覆讀 5 個 PDC key。
+    private final Map<UUID, List<Accessory>> equippedCache = new HashMap<>();
+    // 升級等級的 PDC key 快取（NamespacedKey 建構含字串驗證，攻擊事件熱路徑會頻繁用到）
+    private final Map<String, NamespacedKey> upgradeKeys = new HashMap<>();
 
     private GachaChestManager gachaChestManager;
     private ThreadChestManager threadChestManager;
@@ -165,7 +167,6 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
 
         ITEM_ID_KEY          = new NamespacedKey(this, "accessory_id");
         MENU_OPENER_KEY      = new NamespacedKey(this, "menu_opener");
-        UPGRADE_KEY_PREFIX   = new NamespacedKey(this, "upgrade_prefix_placeholder");
         SLOT_KEYS = new NamespacedKey[5];
         for (int i = 0; i < 5; i++) SLOT_KEYS[i] = new NamespacedKey(this, "slot_" + i);
 
@@ -339,7 +340,13 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
     }
 
     public List<Accessory> getEquippedAccessories(Player player) {
-        return AccessoryMenu.getEquipped(player, this);
+        return equippedCache.computeIfAbsent(player.getUniqueId(),
+                k -> AccessoryMenu.getEquipped(player, this));
+    }
+
+    /** 裝備欄變動（選單關閉存檔）時呼叫，讓快取重讀 PDC。 */
+    public void invalidateEquippedCache(Player player) {
+        equippedCache.remove(player.getUniqueId());
     }
 
     public int getTier(String id) {
@@ -352,14 +359,18 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
 
     // ── 升級系統 ────────────────────────────────────────────────────────────
 
+    private NamespacedKey upgradeKey(String accessoryId) {
+        return upgradeKeys.computeIfAbsent(accessoryId, id -> new NamespacedKey(this, "upgrade_" + id));
+    }
+
     public int getUpgradeLevel(Player player, String accessoryId) {
-        NamespacedKey key = new NamespacedKey(this, "upgrade_" + accessoryId);
-        return player.getPersistentDataContainer().getOrDefault(key, PersistentDataType.INTEGER, 0);
+        return player.getPersistentDataContainer()
+                .getOrDefault(upgradeKey(accessoryId), PersistentDataType.INTEGER, 0);
     }
 
     public void setUpgradeLevel(Player player, String accessoryId, int level) {
-        NamespacedKey key = new NamespacedKey(this, "upgrade_" + accessoryId);
-        player.getPersistentDataContainer().set(key, PersistentDataType.INTEGER, Math.min(3, Math.max(0, level)));
+        player.getPersistentDataContainer()
+                .set(upgradeKey(accessoryId), PersistentDataType.INTEGER, Math.min(3, Math.max(0, level)));
     }
 
     public double getUpgradeMultiplier(Player player, String accessoryId) {
@@ -385,9 +396,7 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
     // ── 開啟選單 ────────────────────────────────────────────────────────────
 
     public void openMenu(Player player) {
-        AccessoryMenu menu = new AccessoryMenu(player, this);
-        openMenus.put(player.getUniqueId(), menu);
-        menu.open();
+        new AccessoryMenu(player, this).open();
     }
 
     // ── 飾品選單開啟物品（NETHER_STAR + PDC menu_opener）────────────────────
@@ -445,8 +454,7 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
         }
 
         // Admin GUI click
-        GiftAdminGUI adminGui = openAdminMenus.get(player.getUniqueId());
-        if (adminGui != null && event.getInventory().equals(adminGui.getInventory())) {
+        if (event.getInventory().getHolder() instanceof GiftAdminGUI adminGui) {
             event.setCancelled(true);
             int slot = event.getSlot();
             if (slot < 0 || slot >= 54) return;
@@ -461,8 +469,7 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
             return;
         }
 
-        AccessoryMenu menu = openMenus.get(player.getUniqueId());
-        if (menu == null || !event.getInventory().equals(menu.getInventory())) return;
+        if (!(event.getInventory().getHolder() instanceof AccessoryMenu menu)) return;
 
         int raw = event.getRawSlot();
         int size = menu.getInventory().getSize();
@@ -522,13 +529,12 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
 
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!(event.getWhoClicked() instanceof Player)) return;
         if (event.getInventory().getHolder() instanceof GiftCatalogGUI) {
             event.setCancelled(true);
             return;
         }
-        AccessoryMenu menu = openMenus.get(player.getUniqueId());
-        if (menu == null || !event.getInventory().equals(menu.getInventory())) return;
+        if (!(event.getInventory().getHolder() instanceof AccessoryMenu menu)) return;
 
         // 殘影不可拖入飾品欄
         String draggedId = getAccessoryId(event.getOldCursor());
@@ -546,12 +552,26 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
     }
 
     @EventHandler
+    public void onPlayerQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        equippedCache.remove(event.getPlayer().getUniqueId());
+        for (Accessory acc : accessories.values()) acc.onQuit(event.getPlayer());
+    }
+
+    @EventHandler
     public void onInventoryClose(InventoryCloseEvent event) {
-        if (!(event.getPlayer() instanceof Player player)) return;
-        openAdminMenus.remove(player.getUniqueId());
-        AccessoryMenu menu = openMenus.remove(player.getUniqueId());
-        if (menu == null || !event.getInventory().equals(menu.getInventory())) return;
-        menu.saveEquipped();
+        if (event.getInventory().getHolder() instanceof AccessoryMenu menu) {
+            menu.saveEquipped();
+        }
+    }
+
+    // ── chunk 載入時補生箱子懸浮字（TextDisplay 非持久，chunk 卸載即消失）────
+
+    @EventHandler
+    public void onChunkLoad(org.bukkit.event.world.ChunkLoadEvent event) {
+        if (event.isNewChunk()) return;
+        gachaChestManager.respawnDisplaysInChunk(event.getChunk());
+        threadChestManager.respawnDisplaysInChunk(event.getChunk());
+        shopChestManager.respawnDisplaysInChunk(event.getChunk());
     }
 
     // ── 阻止飾品（試煉鑰匙）開啟試煉寶箱 ────────────────────────────────────
@@ -578,6 +598,8 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
 
     @EventHandler
     public void onAccessoryInteract(PlayerInteractEvent event) {
+        // PlayerInteractEvent 主手/副手各發一次，只取主手避免飾品效果一次右鍵觸發兩次
+        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
         if (isMenuOpener(event.getItem())) return; // 已由上方處理
         Player player = event.getPlayer();
         for (Accessory acc : getEquippedAccessories(player)) {
@@ -670,9 +692,7 @@ public class LimbusEGOGift extends JavaPlugin implements Listener, TabCompleter 
         String id = args[0].toLowerCase();
         if (id.equals("admin")) {
             if (!player.hasPermission("limbus.admin") && !player.isOp()) return true;
-            GiftAdminGUI gui = new GiftAdminGUI(this, 0);
-            openAdminMenus.put(player.getUniqueId(), gui);
-            player.openInventory(gui.getInventory());
+            player.openInventory(new GiftAdminGUI(this, 0).getInventory());
             return true;
         }
         if (id.equals("menu")) {

@@ -20,4 +20,5 @@ public class ChildWithinAFlask extends BaseAccessory {
         cooldowns.put(victim.getUniqueId(), now + CD);
         victim.sendActionBar(plugin.color("&#AAAAAA瓶中嬰孩護你一命！"));
     }
+    @Override public void onQuit(Player player) { cooldowns.remove(player.getUniqueId()); }
 }

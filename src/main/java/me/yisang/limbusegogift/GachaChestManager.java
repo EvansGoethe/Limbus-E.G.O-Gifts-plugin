@@ -20,6 +20,9 @@ public class GachaChestManager {
     private final File dataFile;
     private YamlConfiguration config;
     private final Map<String, UUID> textDisplays = new HashMap<>();
+    // chunk key ("world:cx:cz") → 該 chunk 內的箱子位置。懸浮字為非持久實體，
+    // chunk 卸載即消失，靠 ChunkLoadEvent 查此索引補生。
+    private final Map<String, List<Location>> byChunk = new HashMap<>();
 
     public GachaChestManager(LimbusEGOGift plugin) {
         this.plugin = plugin;
@@ -33,9 +36,11 @@ public class GachaChestManager {
         if (!dataFile.exists()) {
             plugin.getDataFolder().mkdirs();
             config = new YamlConfiguration();
+            rebuildChunkIndex();
             return;
         }
         config = YamlConfiguration.loadConfiguration(dataFile);
+        rebuildChunkIndex();
         // 重建懸浮文字（延遲到世界載入後）
         Bukkit.getScheduler().runTaskLater(plugin, this::respawnAllDisplays, 40L);
     }
@@ -54,6 +59,7 @@ public class GachaChestManager {
         config.set("chests." + key + ".y", loc.getBlockY());
         config.set("chests." + key + ".z", loc.getBlockZ());
         save();
+        rebuildChunkIndex();
         spawnDisplay(loc);
         return true;
     }
@@ -63,6 +69,7 @@ public class GachaChestManager {
         if (!config.contains("chests." + key)) return false;
         config.set("chests." + key, null);
         save();
+        rebuildChunkIndex();
         removeDisplay(key);
         return true;
     }
@@ -110,6 +117,30 @@ public class GachaChestManager {
 
     private void respawnAllDisplays() {
         for (Location loc : getAllLocations()) spawnDisplay(loc);
+    }
+
+    // ── Chunk 索引（供 ChunkLoadEvent 補生懸浮字）─────────────────────────────
+
+    private static String chunkKey(String world, int cx, int cz) {
+        return world + ":" + cx + ":" + cz;
+    }
+
+    private void rebuildChunkIndex() {
+        byChunk.clear();
+        for (Location loc : getAllLocations()) {
+            String key = chunkKey(loc.getWorld().getName(), loc.getBlockX() >> 4, loc.getBlockZ() >> 4);
+            byChunk.computeIfAbsent(key, k -> new ArrayList<>()).add(loc);
+        }
+    }
+
+    /** chunk 載入時補生該 chunk 內的懸浮字。無箱子的 chunk 只做一次 map 查詢。 */
+    public void respawnDisplaysInChunk(org.bukkit.Chunk chunk) {
+        List<Location> locs = byChunk.get(chunkKey(chunk.getWorld().getName(), chunk.getX(), chunk.getZ()));
+        if (locs == null) return;
+        // 延後 1 tick，避免在 chunk 載入事件中直接生成實體
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            for (Location loc : locs) spawnDisplay(loc);
+        });
     }
 
     // ── 工具 ─────────────────────────────────────────────────────────────────

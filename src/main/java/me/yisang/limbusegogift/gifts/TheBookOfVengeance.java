@@ -22,4 +22,5 @@ public class TheBookOfVengeance extends BaseAccessory {
             player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 20, 0, true, true));
         }
     }
+    @Override public void onQuit(Player player) { lastSlow.remove(player.getUniqueId()); }
 }

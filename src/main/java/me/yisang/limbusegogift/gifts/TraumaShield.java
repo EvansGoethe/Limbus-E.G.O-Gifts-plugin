@@ -20,4 +20,5 @@ public class TraumaShield extends BaseAccessory {
             event.setDamage(0);
         }
     }
+    @Override public void onQuit(Player player) { cooldowns.remove(player.getUniqueId()); }
 }

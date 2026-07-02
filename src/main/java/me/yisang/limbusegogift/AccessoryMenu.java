@@ -70,6 +70,7 @@ public class AccessoryMenu implements InventoryHolder {
                 pdc.remove(key);
             }
         }
+        plugin.invalidateEquippedCache(player);
     }
 
     // 開啟時從 PDC 還原已裝備的飾品

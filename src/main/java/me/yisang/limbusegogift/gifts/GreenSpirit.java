@@ -30,4 +30,5 @@ public class GreenSpirit extends BaseAccessory {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 60, 0, true, true));
         }, (long) ticks);
     }
+    @Override public void onQuit(Player player) { cooldowns.remove(player.getUniqueId()); }
 }

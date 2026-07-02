@@ -10,6 +10,8 @@ import org.bukkit.inventory.ItemStack;
 
 public interface Accessory {
     String getId();
+    /** 已上色的顯示名稱（同 createItem 的物品名），供訊息顯示用，不必建整顆物品。 */
+    String getDisplayName();
     ItemStack createItem();
     void give(Player player);
 
@@ -20,4 +22,6 @@ public interface Accessory {
     default void onKill(EntityDeathEvent event, Player killer) {}
     default void onDeath(PlayerDeathEvent event, Player deceased) {}
     default void onInteract(PlayerInteractEvent event, Player player) {}
+    /** 玩家退出時呼叫，供飾品清理自己的冷卻/計時 map，避免無上限累積。 */
+    default void onQuit(Player player) {}
 }

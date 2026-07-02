@@ -1,7 +1,6 @@
 package me.yisang.limbusegogift.gifts;
 import me.yisang.limbusegogift.BaseAccessory;
 import me.yisang.limbusegogift.LimbusEGOGift;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.potion.PotionEffect;
@@ -28,8 +27,8 @@ public class FlowerInTheMirror extends BaseAccessory {
         victim.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 100, 0, true, false));
         victim.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 100, 1, true, false));
         victim.getNearbyEntities(8, 8, 8).forEach(e -> {
-            if (e instanceof LivingEntity le && !(e instanceof Player))
-                ((org.bukkit.entity.Mob) le).setTarget(null);
+            if (e instanceof org.bukkit.entity.Mob mob) mob.setTarget(null);
         });
     }
+    @Override public void onQuit(Player player) { cooldowns.remove(player.getUniqueId()); }
 }

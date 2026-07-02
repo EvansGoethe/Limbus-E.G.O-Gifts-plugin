@@ -19,8 +19,8 @@ import java.util.stream.Collectors;
 
 public class GachaListener implements Listener {
 
-    private static final int LUNACY_COST = 32;
-    private static final double TIER4_CHANCE = 0.10;
+    private final int lunacyCost;
+    private final double tier4Chance;
 
     private final LimbusEGOGift plugin;
     private final GachaChestManager chestMgr;
@@ -38,6 +38,8 @@ public class GachaListener implements Listener {
         this.shopMgr = shopMgr;
         this.LUNACY_KEY = new NamespacedKey(plugin, "lunacy");
         this.THREAD_KEY = new NamespacedKey(plugin, "thread");
+        this.lunacyCost = plugin.getConfig().getInt("gacha.lunacy-cost", 32);
+        this.tier4Chance = plugin.getConfig().getDouble("gacha.tier4-chance", 0.10);
     }
 
     // ── 紡錘代幣 ──────────────────────────────────────────────────────────────
@@ -149,12 +151,12 @@ public class GachaListener implements Listener {
         Player player = event.getPlayer();
         int lunacyCount = countLunacy(player);
 
-        if (lunacyCount < LUNACY_COST) {
-            player.sendMessage(plugin.color("&#FF5555狂氣不足！需要 " + LUNACY_COST + " 個，你只有 " + lunacyCount + " 個。"));
+        if (lunacyCount < lunacyCost) {
+            player.sendMessage(plugin.color("&#FF5555狂氣不足！需要 " + lunacyCost + " 個，你只有 " + lunacyCount + " 個。"));
             return;
         }
 
-        removeLunacy(player, LUNACY_COST);
+        removeLunacy(player, lunacyCost);
         Accessory result = draw(player);
 
         if (result == null) {
@@ -168,7 +170,7 @@ public class GachaListener implements Listener {
         result.give(player);
 
         String tierColor = isTierIV ? "&#FFD700" : "&#FFFFFF";
-        player.sendMessage(plugin.color("&#9928BB[飾品提取] &#AAAAAA獲得：" + tierColor + result.createItem().getItemMeta().getDisplayName()));
+        player.sendMessage(plugin.color("&#9928BB[飾品提取] &#AAAAAA獲得：" + tierColor) + result.getDisplayName());
     }
 
     // ── 自訂抽獎箱（支援紡錘 / 狂氣兩種貨幣）─────────────────────────────────
@@ -338,7 +340,7 @@ public class GachaListener implements Listener {
 
         if (pool.isEmpty()) return null;
 
-        Accessory result = pool.get(new Random().nextInt(pool.size()));
+        Accessory result = pool.get(rng.nextInt(pool.size()));
 
         // 抽到重複（背包或飾品欄已持有）→ 改給對應等級殘影
         if (playerHasInInventory(player, result.getId()) || playerHasEquipped(player, result.getId())) {
@@ -349,10 +351,10 @@ public class GachaListener implements Listener {
     }
 
     private int pickTier() {
-        double roll = Math.random();
-        if (roll < TIER4_CHANCE) return 4;
-        roll -= TIER4_CHANCE;
-        double each = (1.0 - TIER4_CHANCE) / 3.0;
+        double roll = rng.nextDouble();
+        if (roll < tier4Chance) return 4;
+        roll -= tier4Chance;
+        double each = (1.0 - tier4Chance) / 3.0;
         if (roll < each) return 1;
         if (roll < each * 2) return 2;
         return 3;

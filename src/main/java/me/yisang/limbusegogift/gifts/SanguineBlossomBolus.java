@@ -23,4 +23,5 @@ public class SanguineBlossomBolus extends BaseAccessory {
         int level = m >= 2.0 ? 1 : 0;
         player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 30, level, true, false));
     }
+    @Override public void onQuit(Player player) { lastDamaged.remove(player.getUniqueId()); }
 }

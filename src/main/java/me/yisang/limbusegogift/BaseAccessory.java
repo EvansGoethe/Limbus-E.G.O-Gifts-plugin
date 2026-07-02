@@ -133,6 +133,9 @@ public abstract class BaseAccessory implements Accessory {
     @Override
     public String getId() { return id; }
 
+    @Override
+    public String getDisplayName() { return plugin.color("&#FFFFFF" + localizedName()); }
+
     /** 從語言檔取顯示名；找不到就回退到建構子的中文預設值。 */
     private String localizedName() {
         String v = plugin.getLang().getOrNull("gift." + id + ".name");
