@@ -4,11 +4,20 @@
 
 將邊獄公司（Limbus Company）的 E.G.O 飾品帶進 Minecraft 的 Paper 插件。
 
-- **版本**：2.4.0
+- **版本**：2.5.0
 - **Minecraft 版本**：1.21.4
 - **平台**：Paper
 - **飾品數量**：80 件（+ 4 種殘影升級材料）
 - **資源包**：v2.6，由外部 ResourcePackManager 合併分發（v2.2.0 起，本插件不主動推送 / 不踢人）
+
+## v2.5.0 更新重點
+
+- **Bug 修復**
+  - 飾品右鍵效果不再因主／副手事件各發一次而觸發兩次
+  - 鏡中花免死時附近有盔甲座不再報錯
+  - 抽取箱／抽獎箱／商店箱的懸浮文字在 chunk 重新載入後會自動補生（原本要重啟才回來）
+- **抽取設定可調**：抽取消耗與 Tier IV 機率移入 `config.yml`（`gacha.lunacy-cost`、`gacha.tier4-chance`），啟動時讀取。
+- **效能優化**：裝備中飾品清單加入快取（傷害事件與被動 tick 不再反覆讀 PDC）、升級等級 key 快取、GUI 事件改用 InventoryHolder 判斷、飾品冷卻資料於玩家退出時清理。
 
 ## v2.3.0 更新重點
 
@@ -60,8 +69,8 @@
 
 放置一個箱子，管理員使用 `/gachachest set` 設定為抽取箱，箱子上方會顯示 **[飾品提取]** 懸浮文字。
 
-- **抽取費用**：32 狂氣（`lunacy`，以凋零玫瑰為材質的自訂物品，名稱與描述為紅色，無法種植於地面）
-- **抽取機率**：I / II / III 各 30%，IV 10%
+- **抽取費用**：預設 32 狂氣（`lunacy`，以凋零玫瑰為材質的自訂物品，名稱與描述為紅色，無法種植於地面）；可在 `config.yml` 的 `gacha.lunacy-cost` 調整（v2.5.0）
+- **抽取機率**：預設 IV 10%（`gacha.tier4-chance` 可調），其餘機率由 I / II / III 均分（各 30%）
 - **重複保護**：若隨機抽中的飾品已存在於背包或飾品欄，改為給予對應等級的殘影
 - **粒子效果**：白色粒子；若本次抽中 IV 級飾品則為黃色
 
@@ -228,7 +237,7 @@
 
 插件使用獨立資源包提供飾品外觀。**v2.2.0 起改用 ResourcePackManager 相容模式**：onEnable 非同步把 `PACK_URL` 下載到 `plugins/LimbusEGOGift/resourcepack.zip`（hash 對就跳過），交由外部 ResourcePackManager 合併分發；本插件不再主動 `player.addResourcePack` 也不會踢人。
 
-- 來源：[Limbus_E.G.O_Gifts_plugin_ResourcePack](https://github.com/EvansGoethe/Limbus_E.G.O_Gifts_plugin_ResourcePack)
+- 來源：[Limbus_E.G.O_Gifts_plugin_ResourcePack](https://github.com/Crossing-Dead-Development/Limbus_E.G.O_Gifts_plugin_ResourcePack)
 - 目前版本：**v2.6**（紡錘 `thread` / 狂氣 `lunacy` 材質重繪）
 
 ### 1.21.4 `item-model` 支援

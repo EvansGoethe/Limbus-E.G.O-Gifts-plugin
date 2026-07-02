@@ -4,11 +4,20 @@
 
 A Paper plugin that brings *Limbus Company*'s **E.G.O Gifts** into Minecraft as equippable accessories.
 
-- **Version**: 2.4.0
+- **Version**: 2.5.0
 - **Minecraft**: 1.21.4
 - **Platform**: Paper
 - **Gift count**: 80 accessories (+ 4 Vestige upgrade materials)
 - **Resource Pack**: v2.6, distributed by an external ResourcePackManager (since v2.2.0 this plugin no longer force-pushes / kicks refusers)
+
+## v2.5.0 highlights
+
+- **Bug fixes**
+  - Right-click gift effects no longer fire twice (main/off-hand interact events are now deduplicated)
+  - Flower in the Mirror no longer throws when an armor stand is nearby on a death-save proc
+  - Floating labels above gacha / thread / shop chests now respawn automatically after chunk reloads (previously required a server restart)
+- **Configurable gacha**: extraction cost and Tier IV rate moved into `config.yml` (`gacha.lunacy-cost`, `gacha.tier4-chance`), read at startup.
+- **Performance**: equipped-accessory list is cached (damage events and passive ticks no longer re-read PDC), upgrade-level keys are cached, GUI events dispatch via InventoryHolder, per-gift cooldown maps are cleaned on player quit.
 
 ## v2.3.0 highlights
 
@@ -60,8 +69,8 @@ Feed matching-tier **Vestiges** to level up a gift (max 3 upgrades):
 
 Place a chest and run `/gachachest set` while looking at it. `[Gift Extraction]` floats above it.
 
-- **Cost**: 32 Lunacy (`lunacy`) — a custom item using a wither-rose texture, red name & lore, cannot be planted.
-- **Rates**: I / II / III at 30% each, IV at 10%.
+- **Cost**: 32 Lunacy by default (`lunacy`) — a custom item using a wither-rose texture, red name & lore, cannot be planted. Configurable via `gacha.lunacy-cost` in `config.yml` (v2.5.0).
+- **Rates**: IV at 10% by default (`gacha.tier4-chance`), the remainder split evenly across I / II / III (30% each).
 - **Duplicate protection**: if the rolled gift already exists in inventory or accessory slots, you receive the matching-tier Vestige instead.
 - **VFX**: white particles by default; **yellow** on a Tier IV pull.
 
@@ -144,7 +153,7 @@ Full effect tables live in the [Traditional Chinese README](README.md#飾品一�
 ## Resource pack
 
 - **v2.2.0+**: ResourcePackManager-compatible. On enable, the plugin asynchronously downloads `PACK_URL` to `plugins/LimbusEGOGift/resourcepack.zip` (skipped if the hash matches) and hands it off to an external ResourcePackManager. **The plugin no longer force-pushes and no longer kicks refusers.**
-- **Source**: [Limbus_E.G.O_Gifts_plugin_ResourcePack](https://github.com/EvansGoethe/Limbus_E.G.O_Gifts_plugin_ResourcePack)
+- **Source**: [Limbus_E.G.O_Gifts_plugin_ResourcePack](https://github.com/Crossing-Dead-Development/Limbus_E.G.O_Gifts_plugin_ResourcePack)
 - **Current version**: **v2.6** (Thread / Lunacy textures redrawn).
 
 ### 1.21.4 `item-model` support
