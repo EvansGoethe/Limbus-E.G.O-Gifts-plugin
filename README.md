@@ -1,12 +1,19 @@
 # Limbus E.G.O Gifts — Paper Plugin
 
+*[English version](README_EN.md)*
+
 將邊獄公司（Limbus Company）的 E.G.O 飾品帶進 Minecraft 的 Paper 插件。
 
-- **版本**：2.1
+- **版本**：2.3.0
 - **Minecraft 版本**：1.21.4
 - **平台**：Paper
 - **飾品數量**：80 件（+ 4 種殘影升級材料）
-- **資源包**：玩家加入時自動推送，拒絕將被踢出伺服器
+- **資源包**：v2.6，由外部 ResourcePackManager 合併分發（v2.2.0 起，本插件不主動推送 / 不踢人）
+
+## v2.3.0 更新重點
+
+- **購買商店箱**：`/shopchest set <消耗數> [thread|lunacy] <顯示名稱...>` 綁定看向的箱子為商店。玩家右鍵付固定貨幣量取得箱內全部商品的複本（箱內不減），管理員潛行右鍵仍可正常開箱編輯商品；箱子上方顯示商店名稱與價格。
+- **完整重載入**：`/egogift reload` 改為 PluginManager `disable + enable`，達成完整重載。
 
 ---
 
@@ -87,8 +94,10 @@
 | `/getgift thread [數量]` | 取得紡錘（最多 64） | `limbus.admin` / OP |
 | `/gachachest set` | 將所看之箱子設為飾品提取箱 | `limbus.admin` / OP |
 | `/gachachest remove` | 移除箱子的飾品提取箱狀態 | `limbus.admin` / OP |
-| `/threadchest set <成本> <名稱...>` | 將所看之箱子設為紡錘抽獎箱 | `limbus.admin` / OP |
+| `/threadchest set <成本> [thread\|lunacy] <名稱...>` | 將所看之箱子設為紡錘抽獎箱 | `limbus.admin` / OP |
 | `/threadchest remove` | 移除箱子的紡錘抽獎箱狀態 | `limbus.admin` / OP |
+| `/shopchest set <成本> [thread\|lunacy] <名稱...>` | 將所看之箱子設為購買商店箱（v2.3.0） | `limbus.admin` / OP |
+| `/shopchest remove` | 移除箱子的購買商店箱狀態 | `limbus.admin` / OP |
 
 ---
 
@@ -198,13 +207,14 @@
 
 ## 資源包
 
-插件使用獨立資源包提供飾品外觀，玩家加入時會自動收到推送。  
-資源包來源：[Limbus_E.G.O_Gifts_plugin_ResourcePack](https://github.com/EvansGoethe/Limbus_E.G.O_Gifts_plugin_ResourcePack)  
-目前版本：**v2.5**
+插件使用獨立資源包提供飾品外觀。**v2.2.0 起改用 ResourcePackManager 相容模式**：onEnable 非同步把 `PACK_URL` 下載到 `plugins/LimbusEGOGift/resourcepack.zip`（hash 對就跳過），交由外部 ResourcePackManager 合併分發；本插件不再主動 `player.addResourcePack` 也不會踢人。
 
-### CustomModelData 支援
+- 來源：[Limbus_E.G.O_Gifts_plugin_ResourcePack](https://github.com/EvansGoethe/Limbus_E.G.O_Gifts_plugin_ResourcePack)
+- 目前版本：**v2.6**（紡錘 `thread` / 狂氣 `lunacy` 材質重繪）
 
-所有飾品（含殘影）皆設有 `customModelData`，基底材質為 `trial_key`，可供外部插件（如 BattlePass）透過 `customModelData` 引用飾品外觀。編號規則為依飾品 ID 字母排序，從 1 開始遞增。
+### 1.21.4 `item-model` 支援
+
+所有飾品（含殘影）皆採用 **1.21.4 的 `item-model` 元件**（`assets/gifts/items/<id>.json`），基底材質為 `trial_key`，可供外部插件（如 BattlePass）透過 `item-model` 引用飾品外觀。舊版 `customModelData` 已淘汰。
 
 ---
 
